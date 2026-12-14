@@ -4,4 +4,28 @@
   <p>Has accedido correctamente a una ruta protegida.</p>
 
   <p>El Auth Guard ha permitido tu acceso.</p>
+
+  <h3>Prueba de integración con el BFF</h3>
+
+  <button type="button" (click)="probeMe()" [disabled]="loading()">
+    Probar API autenticada
+  </button>
+
+  <button type="button" (click)="probeAdmin()" [disabled]="loading()">
+    Probar API administrativa
+  </button>
+
+  @if (loading()) {
+    <p>Consultando API...</p>
+  }
+
+  @if (meResult()) {
+    <h4>GET /api/v1/security/me</h4>
+    <app-probe-result [result]="meResult()" />
+  }
+
+  @if (adminResult()) {
+    <h4>GET /api/v1/security/admin</h4>
+    <app-probe-result [result]="adminResult()" />
+  }
 </section>

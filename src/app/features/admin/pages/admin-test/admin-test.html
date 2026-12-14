@@ -25,4 +25,19 @@
     Scope requerido ({{ requiredApiScope }}):
     {{ (hasApiScope$ | async) ? 'presente' : 'ausente' }}
   </p>
+
+  <h3>Prueba de integración con el BFF</h3>
+
+  <button type="button" (click)="probeAdmin()" [disabled]="loading()">
+    Consultar API administrativa
+  </button>
+
+  @if (loading()) {
+    <p>Consultando API...</p>
+  }
+
+  @if (adminResult()) {
+    <h4>GET /api/v1/security/admin</h4>
+    <app-probe-result [result]="adminResult()" />
+  }
 </section>
