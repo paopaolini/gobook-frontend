@@ -46,9 +46,11 @@ export interface BookDetail {
   genres: Genre[];
   editions: Edition[];
   externalIdentifiers: { provider: string; externalId: string }[];
-  /** null mientras Reading Service no entregue valoraciones reales. */
+  /** Valoración real agregada por el BFF desde Reading Service. */
   averageRating: number | null;
-  reviewCount: number;
+  reviewCount: number | null;
+  /** false si Reading Service no respondió; true con reviewCount 0 si no hay reseñas. */
+  ratingAvailable?: boolean;
 }
 
 export interface ExternalBook {

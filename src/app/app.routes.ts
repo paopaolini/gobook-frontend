@@ -8,6 +8,9 @@ import { AdminTest } from './features/admin/pages/admin-test/admin-test';
 import { BookList } from './features/catalog/pages/book-list/book-list';
 import { BookSearch } from './features/catalog/pages/book-search/book-search';
 import { BookDetail } from './features/catalog/pages/book-detail/book-detail';
+import { Profile } from './features/reading/pages/profile/profile';
+import { Library } from './features/reading/pages/library/library';
+import { AdminCatalog } from './features/admin/pages/admin-catalog/admin-catalog';
 
 export const routes: Routes = [
   {
@@ -24,6 +27,21 @@ export const routes: Routes = [
     path: 'books/:id',
     component: BookDetail,
     canActivate: [authGuard]
+  },
+  {
+    path: 'profile',
+    component: Profile,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'library',
+    component: Library,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'admin/catalog',
+    component: AdminCatalog,
+    canActivate: [authGuard, roleGuard(['ADMIN'])]
   },
   {
     path: 'protected-test',

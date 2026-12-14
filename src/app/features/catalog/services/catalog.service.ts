@@ -80,8 +80,16 @@ export function catalogErrorMessage(error: unknown): string {
   }
 }
 
-/** Texto de valoración: Reading Service todavía no entrega valoraciones reales. */
-export function ratingText(book: Pick<BookDetail, 'averageRating' | 'reviewCount'>): string {
+/**
+ * Texto de valoración. Distingue un libro sin reseñas (ratingAvailable true,
+ * reviewCount 0) de una valoración no disponible por fallo de Reading Service.
+ */
+export function ratingText(
+  book: Pick<BookDetail, 'averageRating' | 'reviewCount'> & { ratingAvailable?: boolean }
+): string {
+  if (book.ratingAvailable === true && (book.reviewCount === 0 || book.averageRating === null)) {
+    return 'Sin reseñas todavía';
+  }
   return book.averageRating === null
     ? 'Valoración no disponible'
     : `${book.averageRating.toFixed(1)} / 5 (${book.reviewCount} reseñas)`;
