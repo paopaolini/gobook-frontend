@@ -1,0 +1,28 @@
+<section>
+  <h2>Panel administrativo de prueba</h2>
+
+  <p>El Role Guard ha permitido tu acceso como ADMIN.</p>
+
+  <h3>Roles reconocidos</h3>
+  <ul>
+    @for (role of roles$ | async; track role) {
+      <li>{{ role }}</li>
+    } @empty {
+      <li>Sin roles reconocidos.</li>
+    }
+  </ul>
+
+  <h3>Scopes del Access Token</h3>
+  <ul>
+    @for (scope of scopes$ | async; track scope) {
+      <li>{{ scope }}</li>
+    } @empty {
+      <li>Sin scopes.</li>
+    }
+  </ul>
+
+  <p>
+    Scope requerido ({{ requiredApiScope }}):
+    {{ (hasApiScope$ | async) ? 'presente' : 'ausente' }}
+  </p>
+</section>

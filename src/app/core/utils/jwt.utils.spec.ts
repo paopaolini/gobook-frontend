@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { decodeJwt, JwtPayload } from './jwt.utils';
+import { decodeJwt, isTokenExpired, JwtPayload } from './jwt.utils';
 
 describe('decodeJwt', () => {
 
@@ -117,6 +117,38 @@ describe('decodeJwt', () => {
     expect(decodeJwt(createMockJwt(null)))
       .toBeNull();
 
+  });
+
+});
+
+describe('isTokenExpired', () => {
+
+  const now = 1_700_000_000;
+
+  it('should return false when exp is in the future', () => {
+    expect(isTokenExpired({ exp: now + 60 }, now)).toBe(false);
+  });
+
+  it('should return true when exp is in the past', () => {
+    expect(isTokenExpired({ exp: now - 1 }, now)).toBe(true);
+  });
+
+  it('should return true when exp equals current time', () => {
+    expect(isTokenExpired({ exp: now }, now)).toBe(true);
+  });
+
+  it('should return true when exp is missing', () => {
+    expect(isTokenExpired({ sub: 'user-123' }, now)).toBe(true);
+  });
+
+  it('should return true when exp is not a number', () => {
+    const payload = { exp: 'tomorrow' } as unknown as JwtPayload;
+
+    expect(isTokenExpired(payload, now)).toBe(true);
+  });
+
+  it('should return true when payload is null', () => {
+    expect(isTokenExpired(null, now)).toBe(true);
   });
 
 });

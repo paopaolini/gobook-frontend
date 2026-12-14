@@ -368,4 +368,97 @@ it('should return empty array when access token is invalid', async () => {
   expect(roles).toEqual([]);
     });
 
+  it('should return scopes from the access token', async () => {
+    vi.spyOn(service, 'getAccessToken').mockReturnValue(
+      of(createJwtToken({ scope: 'openid email gobook-api/access' }))
+    );
+
+    const scopes = await firstValueFrom(service.getScopes());
+
+    expect(scopes).toEqual(['openid', 'email', 'gobook-api/access']);
+  });
+
+  it('should return empty scopes when scope claim is missing', async () => {
+    vi.spyOn(service, 'getAccessToken').mockReturnValue(
+      of(createJwtToken({ sub: 'user-123' }))
+    );
+
+    const scopes = await firstValueFrom(service.getScopes());
+
+    expect(scopes).toEqual([]);
+  });
+
+  it('should return empty scopes when scope claim is not a string', async () => {
+    vi.spyOn(service, 'getAccessToken').mockReturnValue(
+      of(createJwtToken({ scope: ['gobook-api/access'] }))
+    );
+
+    const scopes = await firstValueFrom(service.getScopes());
+
+    expect(scopes).toEqual([]);
+  });
+
+  it('should return empty scopes when access token is invalid', async () => {
+    vi.spyOn(service, 'getAccessToken').mockReturnValue(
+      of('invalid-token')
+    );
+
+    const scopes = await firstValueFrom(service.getScopes());
+
+    expect(scopes).toEqual([]);
+  });
+
+  it('should detect the required API scope', async () => {
+    vi.spyOn(service, 'getAccessToken').mockReturnValue(
+      of(createJwtToken({ scope: 'openid gobook-api/access' }))
+    );
+
+    expect(await firstValueFrom(service.hasScope('gobook-api/access')))
+      .toBe(true);
+  });
+
+  it('should not match a partial scope name', async () => {
+    vi.spyOn(service, 'getAccessToken').mockReturnValue(
+      of(createJwtToken({ scope: 'openid gobook-api/access-extra' }))
+    );
+
+    expect(await firstValueFrom(service.hasScope('gobook-api/access')))
+      .toBe(false);
+  });
+
+  it('should report a valid access token as not expired', async () => {
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+
+    vi.spyOn(service, 'getAccessToken').mockReturnValue(
+      of(createJwtToken({ exp }))
+    );
+
+    expect(await firstValueFrom(service.isAccessTokenExpired()))
+      .toBe(false);
+  });
+
+  it('should report an expired access token as expired', async () => {
+    const exp = Math.floor(Date.now() / 1000) - 60;
+
+    vi.spyOn(service, 'getAccessToken').mockReturnValue(
+      of(createJwtToken({ exp }))
+    );
+
+    expect(await firstValueFrom(service.isAccessTokenExpired()))
+      .toBe(true);
+  });
+
+  it('should report a missing access token as expired', async () => {
+    vi.spyOn(service, 'getAccessToken').mockReturnValue(of(''));
+
+    expect(await firstValueFrom(service.isAccessTokenExpired()))
+      .toBe(true);
+  });
+
+  it('should clear the local session without redirecting', () => {
+    service.clearLocalSession();
+
+    expect(oidcServiceMock.logoffLocal).toHaveBeenCalledTimes(1);
+  });
+
 });

@@ -20,6 +20,28 @@ export interface JwtPayload {
 
 }
 
+/**
+ * Indica si el claim exp del payload ya no está vigente.
+ *
+ * Un payload nulo o sin un exp numérico válido se considera expirado
+ * (denegación por defecto). Esta comprobación solo sirve para la
+ * experiencia de usuario: no reemplaza la validación del backend.
+ */
+export function isTokenExpired(
+  payload: JwtPayload | null,
+  nowInSeconds: number = Math.floor(Date.now() / 1000)
+): boolean {
+
+  const exp = payload?.exp;
+
+  if (typeof exp !== 'number' || !Number.isFinite(exp)) {
+    return true;
+  }
+
+  return exp <= nowInSeconds;
+
+}
+
 export function decodeJwt(token: string): JwtPayload | null {
 
   try {
