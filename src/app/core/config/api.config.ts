@@ -1,9 +1,11 @@
+import { environment } from '../../../environments/environment';
+
 /**
  * Destino autorizado para recibir el Access Token de goBook.
  *
- * ENTORNO LOCAL: apunta al BFF ejecutado en localhost.
- * La URL de AWS API Gateway todavía no existe; se configurará en el
- * Sprint 8 cuando el recurso real esté creado. No inventar URLs cloud.
+ * El origen proviene del entorno: localhost (BFF local) o la URL de AWS
+ * API Gateway (configuración "aws"). El interceptor solo adjunta el token
+ * a este origen exacto.
  */
 export interface ApiConfig {
   /** Origen exacto (esquema + host + puerto). */
@@ -14,7 +16,7 @@ export interface ApiConfig {
 }
 
 export const apiConfig: ApiConfig = {
-  apiOrigin: 'http://localhost:8080',
+  apiOrigin: environment.apiOrigin,
   apiPathPrefix: '/api/v1'
 };
 

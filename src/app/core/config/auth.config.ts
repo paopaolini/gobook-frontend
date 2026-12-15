@@ -3,15 +3,18 @@ import {
   LogLevel
 } from 'angular-auth-oidc-client';
 
+import { environment } from '../../../environments/environment';
+
 export const authConfig: OpenIdConfiguration = {
   authority:
     'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_5Vo9JMDPv',
 
   clientId: '586kqttl994quncafn3evdtb85',
 
-  redirectUrl: 'http://localhost:4200',
+  // Local: http://localhost:4200; AWS: dominio de CloudFront (environment.aws.ts).
+  redirectUrl: environment.appOrigin,
 
-  postLogoutRedirectUri: 'http://localhost:4200',
+  postLogoutRedirectUri: environment.appOrigin,
 
   responseType: 'code',
 
